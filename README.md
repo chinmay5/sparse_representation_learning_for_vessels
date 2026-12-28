@@ -178,8 +178,6 @@ Please follow the citation and usage terms of each original dataset.
 | Table 5 | Matched 128³ crops on COSTA | [Ablations](#matched-crop-training-on-costa-table-5) |
 | Table 6 | Sparse attention | [Ablations](#sparse-attention-table-6) |
 
-VesselTok results come from its [own repository](https://github.com/chinmay5/vessel_tok).
-
 ---
 
 ## Part 1: Reconstruction
