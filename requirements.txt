@@ -1,0 +1,22 @@
+torch==2.6.0
+torchsparse==2.1.0  # default sparse convolution backend; build from https://github.com/mit-han-lab/torchsparse (or spconv with SPARSE_BACKEND=spconv)
+xformers==0.0.29
+triton==3.2.0
+flash-attn  # optional: only used when SPARSE_ATTN_BACKEND is not set to xformers
+torch_geometric
+monai==1.4.0
+medvae  # only for medVAE_baselines/
+numpy
+scipy
+scikit-image
+scikit-learn
+einops
+omegaconf
+pyyaml
+tqdm
+nibabel
+SimpleITK
+trimesh
+pyvista
+matplotlib
+wandb

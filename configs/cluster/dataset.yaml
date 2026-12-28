@@ -1,0 +1,23 @@
+# Folders to set before running anything (see "Set the paths" in README.md); all other paths are derived from them.
+data_root: /path/to/DATA_ROOT  # preprocessed masks, splits, graphs and caches
+raw_data_root: /path/to/RAW_DATA_ROOT  # original datasets, one folder per dataset; only read by the preprocessing scripts and the label loaders
+vesseltok_root: /path/to/VESSELTOK_ROOT  # clone of the VesselTok repository; only for the comparison with VesselTok samples
+output_root: /path/to/OUTPUT_ROOT  # checkpoints, reconstructions and samples of the SLURM jobs
+
+data:
+  processed_dir_isotropic: "${data_root}/isotropic_05/raw_vols"
+  processed_dir_isotropic_cropped: "${data_root}/isotropic_05/cropped"
+  processed_dir_isotropic_cropped_cache: "${data_root}/isotropic_05/cropped_cache"
+  processed_dir_isotropic_splits: "${data_root}/isotropic/splits"
+  splits_dir: "${data_root}/data_splits/splits"
+  cache_dir: "${data_root}/query_cache"
+  base_resolution: [640, 640, 832] #[384, 384, 448]  # Native resolution of the data
+  # Values for the aneurysm dataset 
+  aneur_isotropic: "${data_root}/isotropic_05/aneur"
+  aneur_isotropic_cropped: "${data_root}/isotropic_05/aneur_cropped"
+  artery_vein_isotropic: "${data_root}/isotropic_05/artery_vein"
+  artery_vein_isotropic_cropped: "${data_root}/isotropic_05/artery_vein_cropped"
+  topcow_isotropic: "${data_root}/isotropic_05/topcow"
+  topcow_isotropic_cropped: "${data_root}/isotropic_05/topcow_cropped"
+  topcow_label_loc: "${raw_data_root}/TopCoW2024_Data_Release/antpos_edges_labelsTr"
+

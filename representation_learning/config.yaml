@@ -1,0 +1,41 @@
+# Package settings of representation_learning, merged underneath the project config by config.load_rep_config(); the
+# command-line dotlist (rep_learning.<key>=<value>) wins. ??? keys must be given.
+rep_learning:
+  task: ???  # insted | topcow | topaneu_saccular (graphs.check_alignment also accepts all)
+  method: ???  # dense_rf | dense_cnn | resnet3d | vit3d | gin | gcn | sage | gatv2 | sparse_vae_rf | sparse_vae_readout | sparse_vae_readout_trainable_proj
+  seeds: [42, 43, 44, 45, 46]  # model initialisation, shuffle order and RF random_state; the inner split does not depend on them
+  epochs: 50  # all epochs are trained (no early stopping), the epoch with the best inner-val score is kept, no refit
+  inner_val_fraction: 0.33  # inner-val share of outer-train (TopAneu: round(1 / fraction) patient-grouped folds)
+  inner_split_seed: 42  # random_state of the inner split, the same for every seed
+  max_folds: null  # smoke tests only: run the first N outer folds
+  graph_root: ${data_root}/isotropic_05/voreen_graphs  # <graph_root>/<mask folder name>/<stem>_graph.vtp
+  dense_cnn:  # dense MAISI + 3D conv head: the epochs and the inner split are those above; the per-task lr (and weight decay / dropout, TopCoW: the sweep grid) are in experiments/<task>.py
+    batch_size: 8
+    num_workers: 4
+    allow_tf32: true
+  monai:  # ResNet3D / ViT: the per-task settings are in experiments/<task>.py
+    num_workers: 4
+    allow_tf32: true
+  graph:  # GIN / GCN / GraphSAGE / GATv2 on the Voreen graphs (methods/models.py GraphNetwork), readouts on the frozen SparseVAE tokens / encoder features
+    model:
+      hidden_dim: 64
+      num_layers: 3  # graph networks: message-passing layers incl. the last linear one; token readouts: per-token layers
+      dropout: 0.2
+      gatv2_heads: 4
+    training:
+      lr: 1.0e-3
+      weight_decay: 1.0e-3
+      batch_size: 16
+      num_threads: 2
+    readout:  # Set Transformer pooling by multihead attention over the nodes / tokens (methods/models.py PMAHead)
+      num_seed_points: 4
+      heads: 4
+    positional_encoding:  # Fourier features of the xyz coordinates (methods/fourier.py)
+      num_frequencies: 6
+    allow_tf32: false
+  analysis:  # graphs.analyze_extraction
+    num_workers: 8
+    debug_max_cases: null  # smoke tests only: analyse the first N cases
+dense_maisi:  # features/dense_maisi_extract.py; null: the default checkpoint / the task's cache path
+  checkpoint: null
+  out: null

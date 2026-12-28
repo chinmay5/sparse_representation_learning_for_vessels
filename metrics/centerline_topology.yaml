@@ -1,0 +1,10 @@
+centerline_topology:
+  output_dir: outputs/generative_metrics/centerline_topology  # relative to the repo root (or absolute)
+  max_per_set: null  # smoke tests only: use the first N volumes of each set
+  vesseltok:  # outputs of the VesselTok repository (README section 5)
+    # Unconditional samples decoded to 256^3 occupancy (*.nii.gz).
+    generated_dir: ${vesseltok_root}/diffusion_on_implicit_fn/pc_samples/kl_d256_m512_l4_d24_edm/occupancy/kl_d256_m512_l4_hunyuan/combined/with_aug/epoch_inference_unconditional
+    # Ground-truth occupancy at the same resolution.
+    gt_dir: ${vesseltok_root}/implicit_fn_attempt/im_training/gt_distance_fields/occupancy/resolution_256
+    # <split>_combined_files.pkl: lists of the centerline .vtp paths of the combined dataset (split seed 42, 75/10/15).
+    split_dir: ${vesseltok_root}/implicit_fn_attempt/im_dataset/individual_datasets

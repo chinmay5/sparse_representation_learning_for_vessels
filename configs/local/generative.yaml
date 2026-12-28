@@ -1,0 +1,58 @@
+# Paths are relative to the working directory. Run commands from the repo root.
+# Selected by "python -m generative_model.runner command=<train-occupancy|train-features|generate>".
+command: null
+
+generative_model:
+  vae_checkpoint: ${vae_checkpoint}
+  output_dir: outputs/generative_model/skel_recall
+  device: cuda
+  seed: 42
+
+  occupancy_model:
+    channels: [32, 64, 128, 256]
+    num_res_blocks: 2
+    norm_num_groups: 32
+    num_head_channels: 64
+    use_flash_attention: true
+    dropout: 0.1            # EDM-style residual-block dropout
+
+  feature_model:
+    channels: 384
+    num_blocks: 8
+    num_heads: 6
+    local_channels: 128
+    patch_size: 2
+    dropout: 0.1            # EDM-style residual-block dropout
+
+  training:
+    epochs: 200
+    batch_size: 4
+    lr: 1.0e-4
+    max_grad_norm: 1.0
+    resume: null
+
+  generation:
+    occupancy_checkpoint: ${generative_model.output_dir}/occupancy.pt
+    feature_checkpoint: ${generative_model.output_dir}/features.pt
+    output_dir: ${generative_model.output_dir}/samples
+    num_samples: 8
+    occupancy_steps: 50
+    feature_steps: 50
+    occupancy_threshold: 0.5
+    decoder_threshold: 0.5
+
+anatomy_augmentation:
+  # Precomputed training copies for the diffusion models (generative_model/ and
+  # dense_conv_baseline/): elastic deformation plus left-right flip, see generative_model/anatomy_augmentation.py.
+  # Each train scan is used as is plus `copies` augmented copies, seeded per scan and copy,
+  # so both pipelines see identical augmented scans.
+  copies: 4                # augmented copies per train scan (5x the data)
+  seed: 0                  # base seed; each copy also hashes the scan basename and copy index
+  flip_prob: 0.5           # per-copy probability of a left-right flip
+  flip_datasets: [costa]   # only these datasets (filename prefix) are flipped: brain MRA is roughly
+                           # left-right symmetric; lungs and airways (atm, aiib, aeropath, hipas,
+                           # parse, pulmonary) are not, so mirroring them would be anatomically invalid
+  lr_axis: 2               # model-XYZ left-right axis: native NIfTI axis 0 after the (2, 1, 0) transpose
+  control_spacing: 32      # elastic control-grid spacing in voxels (16 mm at 0.5 mm voxels)
+  displacement_std: 3.0    # control-point displacement std per component, in voxels
+  max_displacement: 6.0    # control-point displacements are clipped to +-this, in voxels

@@ -1,0 +1,108 @@
+paths:
+  ckpt_dir: outputs/checkpoints/sparse_vae
+
+training:
+  num_epochs: 1000  # Let us stick to 1k epochs for now.
+  batch_size: 4
+  num_workers: 4
+  seed: 42
+  log_every: 50
+  vae_weight: 1e-3
+  lr: 1e-4
+  weight_decay: 0
+  val_every: 100
+  save_every: 500
+  skeleton_weight: 1  # lambda on the BCE over decoded GT-skeleton voxels (>= 0); 0 = plain occupancy VAE
+  output_dir: outputs/skel_recall_lambda_1  # output folder of train_vae.py (other trainers use their own output settings); relative to the repo root (or absolute); must not already hold checkpoints/latest.ckpt or the loss log
+  cache_file: skeleton_cache_v1.pkl  # in data.processed_dir_isotropic_cropped_cache; shared by all skeleton weights
+  build_cache_only: false  # true: only build the skeleton cache, then exit
+  debug_max_files: null  # smoke tests only: use the first N volumes of each split
+  loss_log_file: loss_terms.csv  # per-epoch (train) / per-validation-round (val) loss terms, in output_dir
+
+dense_vae_training:
+  num_epochs: 1000
+  batch_size: 8
+  num_workers: 4
+  seed: 42
+  log_every: 50
+  ckpt_every: 1
+  vae_weight: 1e-3
+  lr: 1e-4
+  weight_decay: 0
+  val_every: 100
+  save_every: 500
+  skeleton_weight: 1  # lambda on the BCE over GT-skeleton voxels (>= 0); 0 = DiceCE + KL only
+  output_dir: outputs/dense_vae_training_more_compressed_skel_recall_lambda_1
+
+# Default VAE (occupancy + skeleton recall, trained by train_vae.py): checkpoint read by inference_vae_ours.py,
+# representation_learning and the other consumers; its test-split reconstructions are written to vae_reconstruction_dir.
+vae_checkpoint: outputs/skel_recall_lambda_1/checkpoints/best.ckpt
+vae_reconstruction_dir: outputs/skel_recall_lambda_1/vae_reconstructions
+# Test-split reconstructions of MedVAE (<case>_pred.nii.gz), written by medVAE_baselines/benchmark_vae_recon.py.
+medvae_reconstruction_dir: outputs/baseline_vae/medvae_autoencoder_reconstructions
+# Checkpoint of the model.type=sparse_vae_no_transformer_384 VAE trained with the same recipe (transformer ablation).
+vae_no_transformer_checkpoint: outputs/skel_recall_lambda_1_no_transformer/checkpoints/best.ckpt
+# Output folder (checkpoints/, inference/) of dense_conv_baseline/unet_infill_baseline.py; relative to the repo root, or absolute.
+dense_unet_infill_output_dir: outputs/dense_conv_baseline/dense_unet_infill
+
+model:
+  type: sparse_vae_384  # sparse_vae_no_transformer_384; Give this attribute for actual instantiation.
+  sparse_vae_384:
+      target:  direct3d_s2.models.autoencoders.ss_vae.SparseOccupancyVAE
+      params:
+        embed_dim: 2 #-> For more compact we use extreme size of 2             # Latent channels  => 8x compression
+        resolution: 80            # Latent grid resolution (384/8 = 48 per axis)
+                                  # After 3 downsampling blocks with stride 2: 384→192→96→48
+        
+        # Encoder configuration
+        model_channels_encoder: 384 #512
+        num_blocks_encoder: 4     # Transformer blocks in encoder
+        num_heads_encoder: 6 #8
+        num_head_channels_encoder: 64
+        
+        # Decoder configuration
+        model_channels_decoder: 384 #512
+        num_blocks_decoder: 4     # Transformer blocks in decoder
+        num_heads_decoder: 6 #8
+        num_head_channels_decoder: 64
+        
+        out_channels: 1           # SDF (1 channel) or occupancy (1 channel)
+                                  # For RGB:  use out_channels:  3
+        
+        use_fp16: false           # Use mixed precision (enable for large models)
+        use_checkpoint: true      # Gradient checkpointing to save memory
+        chunk_size: 4             # Process in chunks during decoding.
+        downsample_levels: 3      # 3 restores current behavior; set 4 to add one extra down/up block.
+        
+        latents_scale: 1.0
+        latents_shift: 0.0
+
+  sparse_vae_no_transformer_384:
+      target: direct3d_s2.models.autoencoders.ss_vae_no_transformer.SparseOccupancyNoTransformerVAE
+      params:
+        embed_dim: 2
+        resolution: 80
+
+        model_channels_encoder: 384
+        model_channels_decoder: 384
+        first_stage_channels: 64  # stage channels [64, 128, 256, 384] (doubling per level, last = model_channels)
+
+        out_channels: 1
+        use_fp16: false
+        use_checkpoint: true
+        chunk_size: 4
+        downsample_levels: 3
+
+        latents_scale: 1.0
+        latents_shift: 0.0
+
+ablation:
+  costa_crop_loc: ${data_root}/isotropic_05/costa_padded
+  costa_crop_resolution: [128, 128, 128]
+  costa_dense_output_dir: outputs/spectral_nature/costa_dense_vae
+  costa_sparse_output_dir: outputs/spectral_nature/costa_sparse_vae
+  costa_dense_checkpoint: outputs/spectral_nature/costa_dense_vae/checkpoints/best.ckpt
+  costa_sparse_checkpoint: outputs/spectral_nature/costa_sparse_vae/checkpoints/best.ckpt
+  costa_dense_inference_dir: outputs/spectral_nature/costa_dense_vae/inference
+  costa_sparse_inference_dir: outputs/spectral_nature/costa_sparse_vae/inference
+  costa_inference_threshold: 0.5

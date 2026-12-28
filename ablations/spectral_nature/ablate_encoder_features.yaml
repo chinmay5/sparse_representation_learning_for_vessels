@@ -1,0 +1,6 @@
+# Settings of ablations/spectral_nature/ablate_encoder_features.py; the command-line dotlist
+# (ablate_encoder_features.<key>=<value>) overrides them. Data paths, crop resolution, threshold and the
+# training recipe come from the project config (ablation.*, training.*, model.*); the output folder is
+# ablation.costa_sparse_output_dir with the suffix _constant_latent.
+ablate_encoder_features:
+  constant_feature: [1.0, 1.0]  # latent feature of every active bottleneck site (length = model.sparse_vae_384.params.embed_dim)

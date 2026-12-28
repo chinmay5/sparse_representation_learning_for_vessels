@@ -1,0 +1,4 @@
+# Files of this directory merged by environment_setup.load_config(), in order (later files override earlier ones).
+- dataset.yaml
+- vae_training.yaml
+- generative.yaml

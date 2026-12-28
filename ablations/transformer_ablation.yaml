@@ -1,0 +1,4 @@
+# Settings of ablations/transformer_ablation.py; the command-line dotlist (transformer_ablation.<key>=<value>) overrides them.
+transformer_ablation:
+  summarize_only: false  # only write the table from saved results
+  dry_run: false  # only print the commands
