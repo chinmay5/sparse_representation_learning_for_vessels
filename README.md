@@ -67,8 +67,8 @@ It also contains the dense VAE and MedVAE baselines, the ablations, the evaluati
 Developed with **Python 3.13.5** and **PyTorch 2.6.0 (CUDA 12.4)** on an **NVIDIA RTX A6000 (48 GB)**.
 
 ```bash
-git clone https://github.com/chinmay5/sparse_vessel.git
-cd sparse_vessel
+git clone https://github.com/chinmay5/sparse_representation_learning_for_vessels.git
+cd sparse_representation_learning_for_vessels
 
 python3.13 -m venv .venv
 source .venv/bin/activate
