@@ -427,15 +427,20 @@ The dense VAE features must be extracted first ([Part 3](#step-1-prepare-the-fol
 
 ## Checkpoints
 
-Pretrained checkpoints: TODO (link). Place them here, or change the matching config key:
+The final sparse VAE and the two-stage generative model are on [Hugging Face](https://huggingface.co/chinmay55/vaesselsparse). Download them from the repository root, which puts every file in its default location:
 
-| Model | Default location | Config key |
+```bash
+pip install -U huggingface_hub
+hf download chinmay55/vaesselsparse --include "outputs/*" --local-dir .
+```
+
+| Model | Location | Config key |
 |---|---|---|
-| VAEsselSparse | `outputs/skel_recall_lambda_1/checkpoints/best.ckpt` | `vae_checkpoint` |
-| VAEsselSparse without attention | `outputs/skel_recall_lambda_1_no_transformer/checkpoints/best.ckpt` | `vae_no_transformer_checkpoint` |
-| Flow matching (ours) | `outputs/generative_model/skel_recall/{occupancy,features}.pt` | `generative_model.output_dir` |
-| Dense VAE | `outputs/dense_vae_training_more_compressed_skel_recall_lambda_1/checkpoints/best.ckpt` | `dense_vae_training.output_dir` |
-| Anatomy classifier | `outputs/anatomy_classifier/best.pt` | – |
+| VAEsselSparse (sparse VAE) | `outputs/skel_recall_lambda_1/checkpoints/best.ckpt` | `vae_checkpoint` |
+| Generative model, stage 1 (latent positions) | `outputs/generative_model/skel_recall/occupancy.pt` | `generative_model.generation.occupancy_checkpoint` |
+| Generative model, stage 2 (latent features) | `outputs/generative_model/skel_recall/features.pt` | `generative_model.generation.feature_checkpoint` |
+
+The files contain the weights without the optimizer state, so they can be used for inference but not to resume training. The other models are trained with the commands in the sections above.
 
 ---
 
